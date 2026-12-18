@@ -130,10 +130,6 @@ npm start
 
 虚拟网卡开关位于公开设置，不需要面板设置密码，重新连接时应用。桌面端创建 TUN 需要系统提供网络管理员权限或授予 Mihomo 相应权限。Android 默认会在连接时启用虚拟网卡，并在首次使用时请求系统 VPN 授权。
 
-### 构建安装包
-
-在构建用的 Mac 上运行 `npm run package:desktop` 生成 Apple 芯片 DMG、Windows x64／ARM64 ZIP 和 Linux x64 压缩包。运行 `npm run package:android` 生成 Android arm64-v8a 和 armeabi-v7a APK，需要 Android SDK 35、Build Tools 35.0.0、NDK 28.2.13676358、JDK 和 Go 1.26.12。可用 `GO_EXE` 指定 Go 的路径。产物在 `dist/`，包含各自架构的 Mihomo。Android 构建使用存放在 `.packaging-cache/` 的本地测试签名。
-
 ### 密码和设置迁移
 
 可以在设置页更新设置密码。设置密码的加盐校验值保存在本机，关闭或重启应用后仍然生效。同一栏的面板地址保留时，管理密码留空即可沿用该地址已保存的密码。
