@@ -12,7 +12,8 @@
 
 </div>
 
-![Next Pro 桌面端主页、节点列表与 Android 连接界面](assets/next-pro-preview.png)
+![Uploading image.png…]()
+
 
 ## 功能
 
