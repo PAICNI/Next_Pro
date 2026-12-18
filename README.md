@@ -6,6 +6,16 @@
 
 基于 Mihomo 的跨平台代理客户端，支持从 CFNext 云端面板同步节点。
 
+**v0.1.7**　·　Windows　·　macOS　·　Linux　·　Android
+
+[功能](#功能)　·　[安装](#安装)　·　[首次使用](#首次使用)　·　[代理模式与测试](#代理模式与测试)　·　[备份与恢复](#备份与恢复)
+
+</div>
+
+![Next Pro 桌面端主页、节点列表与 Android 连接界面]([assets/next-pro-preview.png](https://github.com/PAICNI/Next_Pro/blob/main/UI/next-pro-preview.png))
+
+> 图中并排展示了桌面端的两个操作界面。节点、IP、速率和延时均为演示数据。
+
 ## 功能
 
 - **面板同步**　支持一个常用面板和两个兜底面板，当前面板不可用时依次尝试下一个。
