@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'">
+<title>Next Pro · 代理客户端</title>
+<style>
+:root{
+  --bg:#07080C; --panel:#0D1017; --panel2:#11151E; --panel3:#151A24;
+  --line:rgba(255,255,255,.08); --line2:rgba(255,255,255,.14);
+  --txt:#F4F6FB; --txt2:#A3ACBE; --txt3:#6B7486;
+  --brand:#7C5CFF; --brand2:#35D6FF; --brand-soft:rgba(124,92,255,.14);
+  --ok:#3BE3A6; --yellow:#F8DA58; --warn:#FFB340; --err:#FF5D5D;
+  --sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif;
+  --mono:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,monospace;
+  --r:20px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;scrollbar-width:none}
+*::-webkit-scrollbar{display:none}
+html{height:100%}
+body{
+  margin:0;min-height:100dvh;color:var(--txt);font-family:var(--sans);
+  background:var(--bg);display:flex;flex-direction:column;align-items:center;
+  -webkit-font-smoothing:antialiased;overflow-x:hidden;
+}
+body::before{
+  content:"";position:fixed;inset:-20% -10%;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(520px 420px at 18% 2%, rgba(124,92,255,.20), transparent 68%),
+    radial-gradient(560px 400px at 88% 16%, rgba(53,214,255,.10), transparent 70%),
+    radial-gradient(700px 460px at 50% 108%, rgba(124,92,255,.10), transparent 72%);
+  filter:blur(8px);
+}
+button,input{font-family:inherit}
+button{border:0;background:none;color:inherit;cursor:pointer}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none;display:block}
+
+/* ---------- header ---------- */
+.top{
+  width:100%;max-width:700px;padding:22px 22px 8px;
+  display:flex;align-items:center;gap:11px;position:relative;z-index:5;
+}
+.brand{display:flex;align-items:center;gap:11px}
+.logo{
+  width:32px;height:32px;border-radius:10px;display:grid;place-items:center;color:#0A0718;
+  background:linear-gradient(140deg,var(--brand2),var(--brand) 72%);
+  box-shadow:0 10px 26px -12px rgba(124,92,255,.9), inset 0 1px 0 rgba(255,255,255,.4);
+}
+.logo svg{width:17px;height:17px;stroke-width:2.1}
+.wm{display:flex;flex-direction:column;line-height:1.2}
+.wm b{font-size:15px;font-weight:650;letter-spacing:-.015em}
+.wm span{font-size:9.5px;color:var(--txt3);font-family:var(--mono);letter-spacing:.14em;margin-top:2px}
+.sp{flex:1}
+.icon-btn{
+  width:36px;height:36px;border-radius:12px;display:grid;place-items:center;color:var(--txt2);
+  background:rgba(255,255,255,.04);border:1px solid var(--line);transition:.18s;
+}
+.icon-btn:hover{color:var(--txt);background:rgba(255,255,255,.08);border-color:var(--line2)}
+.icon-btn:active{transform:scale(.95)}
+.icon-btn:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+
+/* ---------- shell ---------- */
+.shell{width:100%;max-width:700px;padding:0 22px 22px;display:flex;flex-direction:column;gap:13px;position:relative;z-index:2;flex:1}
+
+/* ---------- dial ---------- */
+.hero{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px 0;flex:1;min-height:330px}
+.dial{position:relative;width:244px;height:244px;display:grid;place-items:center;margin-bottom:6px}
+.orbit,.spark{position:absolute;pointer-events:none;transform-origin:center}
+.orbit{inset:0;width:100%;height:100%;color:#fff;opacity:.14}
+.orbit circle{fill:none;stroke:currentColor;stroke-width:1;stroke-dasharray:1 7;stroke-linecap:round}
+.spark{inset:10px;width:calc(100% - 20px);height:calc(100% - 20px);opacity:0;transition:opacity .35s}
+.spark circle{fill:none;stroke-width:2;stroke-linecap:round}
+.spark .base{stroke:rgba(255,255,255,.07)}
+.spark .icon{stroke:url(#gradArc)}
+.power{
+  position:relative;width:156px;height:156px;border-radius:50%;display:grid;place-items:center;
+  background:
+    radial-gradient(circle at 50% 28%, rgba(255,255,255,.08), transparent 60%),
+    linear-gradient(168deg,#141926,#0A0D15 70%);
+  border:1px solid rgba(255,255,255,.09);
+  box-shadow:0 30px 70px -34px rgba(0,0,0,.95), inset 0 0 0 1px rgba(255,255,255,.03);
+  transition:transform .22s cubic-bezier(.2,.8,.3,1), border-color .3s, box-shadow .35s;
+}
+.power::before{
+  content:"";position:absolute;inset:-20px;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle, rgba(124,92,255,.26), transparent 64%);
+  opacity:.75;transition:.35s;
+}
+.power:hover{transform:translateY(-2px);border-color:rgba(124,92,255,.45)}
+.power:hover::before{opacity:1}
+.power:active{transform:scale(.98)}
+.power:focus-visible{outline:2px solid var(--brand);outline-offset:6px}
+.power .core{display:flex;flex-direction:column;align-items:center;gap:8px;z-index:1}
+.power .core svg{width:36px;height:36px;stroke-width:1.6;color:#C7CBF7;transition:.3s}
+.power .core em{font-style:normal;font-size:10.5px;letter-spacing:.1em;color:var(--txt3);font-family:var(--mono);text-transform:uppercase}
+
+.dial[data-state="connecting"] .spark{opacity:1;animation:spin 1.4s linear infinite}
+.dial[data-state="connecting"] .power{border-color:rgba(124,92,255,.5)}
+.dial[data-state="connecting"] .power .core svg{color:var(--brand2);animation:blink 1.3s ease-in-out infinite}
+.dial[data-state="on"] .spark{opacity:1}
+.dial[data-state="on"] .power{border-color:rgba(59,227,166,.45);box-shadow:0 34px 76px -28px rgba(16,96,74,.85), inset 0 0 0 1px rgba(59,227,166,.08)}
+.dial[data-state="on"] .power::before{background:radial-gradient(circle, rgba(59,227,166,.22), transparent 64%)}
+.dial[data-state="on"] .power .core svg{color:var(--ok)}
+.dial[data-state="on"] .spark .icon{stroke:var(--ok);stroke-dasharray:none;filter:drop-shadow(0 0 6px rgba(59,227,166,.5))}
+
+.state{text-align:center;display:flex;flex-direction:column;gap:5px}
+.state b{font-size:20px;font-weight:640;letter-spacing:-.02em;transition:color .3s}
+.state span{font-size:12px;color:var(--txt3)}
+.dial[data-state="on"] ~ .state b{color:var(--ok)}
+.dial[data-state="connecting"] ~ .state b{color:var(--brand2)}
+
+.stats{
+  display:grid;grid-template-columns:repeat(3,1fr);width:340px;max-width:86vw;
+  border-radius:16px;border:1px solid var(--line);background:rgba(13,16,23,.7);overflow:hidden;
+  margin-top:0;max-height:0;opacity:0;transform:translateY(6px);
+  transition:max-height .3s ease, margin-top .3s ease, opacity .25s, transform .3s;pointer-events:none;
+}
+.stats.show{max-height:88px;margin-top:18px;opacity:1;transform:none}
+.stats div{padding:11px 4px 12px;text-align:center;border-right:1px solid var(--line)}
+.stats div:last-child{border-right:0}
+.stats b{display:block;font-family:var(--mono);font-size:12.5px;font-weight:550}
+.stats span{display:block;font-size:10px;color:var(--txt3);margin-top:4px}
+
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+
+/* ---------- cards ---------- */
+.card{
+  background:linear-gradient(180deg,rgba(17,21,30,.92),rgba(11,14,21,.92));
+  border:1px solid var(--line);border-radius:var(--r);
+  box-shadow:0 22px 50px -44px rgba(0,0,0,.95);
+}
+.node-card{padding:0;overflow:hidden}
+.node-btn{width:100%;display:flex;align-items:center;gap:12px;padding:14px 16px;text-align:left;transition:background .16s}
+.node-btn:hover{background:rgba(255,255,255,.03)}
+.node-btn:active{background:rgba(255,255,255,.05)}
+.node-btn:focus-visible{outline:2px solid var(--brand);outline-offset:-3px;border-radius:var(--r)}
+.code{
+  width:40px;height:40px;border-radius:13px;display:grid;place-items:center;flex:none;
+  font-family:var(--mono);font-size:10.5px;font-weight:600;letter-spacing:.04em;color:#D6D2FF;
+  background:linear-gradient(150deg,rgba(124,92,255,.22),rgba(124,92,255,.04));
+  border:1px solid rgba(124,92,255,.22);
+}
+.n-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.n-main b{font-size:14px;font-weight:600;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.n-main span{font-size:11px;color:var(--txt3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.n-right{display:flex;align-items:center;gap:9px;flex:none}
+.lat{font-family:var(--mono);font-size:12px;font-weight:550}
+.lat.ok{color:var(--ok)} .lat.yellow{color:var(--yellow)} .lat.orange{color:var(--warn)} .lat.red{color:var(--err)} .lat.na{color:var(--txt3)}
+.meter{display:flex;align-items:flex-end;gap:2.5px;height:14px}
+.meter i{width:3px;border-radius:1.5px;background:rgba(255,255,255,.13)}
+.meter i:nth-child(1){height:5px} .meter i:nth-child(2){height:9.5px} .meter i:nth-child(3){height:14px}
+.meter.ok i{background:var(--ok)}
+.meter.yellow i:nth-child(-n+2){background:var(--yellow)}
+.meter.orange i:nth-child(1){background:var(--warn)}
+.meter.red i:nth-child(1){background:var(--err)}
+.chev{color:var(--txt3)}
+
+/* ip */
+.ip-card{padding:16px}
+.ip-head{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.kicker{font-size:10.5px;color:var(--txt3);letter-spacing:.05em;font-family:var(--mono)}
+.dot{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.22);flex:none;transition:.3s}
+.dot.ok{background:var(--ok);box-shadow:0 0 0 3px rgba(59,227,166,.12)}
+.test-btn{
+  display:inline-flex;align-items:center;gap:6px;height:29px;padding:0 12px;border-radius:10px;
+  font-size:11.5px;color:var(--txt2);background:rgba(255,255,255,.04);border:1px solid var(--line);
+  transition:.16s;
+}
+.test-btn:hover{color:var(--txt);background:rgba(255,255,255,.08);border-color:var(--line2)}
+.test-btn[disabled]{opacity:.6;cursor:default}
+.test-btn svg{width:13px;height:13px}
+.test-btn .spin{animation:spin 1s linear infinite}
+.test-btn:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.ip-main{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.ip-main b{font-family:var(--mono);font-size:26px;font-weight:500;letter-spacing:-.03em}
+.ip-main span{font-size:11.5px;color:var(--txt3)}
+.ip-meta{margin-top:6px;font-size:11.5px;color:var(--txt2);display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+
+.result{
+  margin-top:14px;padding-top:0;border-top:1px solid transparent;
+  display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-height:0;overflow:hidden;opacity:0;transition:.3s;
+}
+.result.show{max-height:96px;opacity:1;padding-top:13px;border-top-color:var(--line)}
+.result div{display:flex;flex-direction:column;gap:5px;min-width:0}
+.result span{font-size:10px;color:var(--txt3)}
+.result b{font-family:var(--mono);font-size:12.5px;font-weight:550;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.result b.ok{color:var(--ok)} .result b.mid{color:var(--warn)} .result b.err{color:var(--err)}
+
+.foot{display:flex;justify-content:center;align-items:center;gap:7px;font-size:10.5px;color:var(--txt3);padding:4px 0 2px}
+.foot .sep{opacity:.45}
+
+/* ---------- overlays ---------- */
+.scrim{
+  position:fixed;inset:0;z-index:40;background:rgba(3,4,9,.66);backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px);
+  opacity:0;pointer-events:none;transition:opacity .26s;
+}
+.scrim.show{opacity:1;pointer-events:auto}
+.sheet{
+  position:fixed;z-index:50;left:50%;bottom:0;transform:translate(-50%,103%);
+  width:100%;max-width:700px;height:min(87dvh,760px);display:flex;flex-direction:column;
+  background:linear-gradient(180deg,#101420,#080B12 92%);
+  border:1px solid var(--line2);border-bottom:0;border-radius:26px 26px 0 0;
+  box-shadow:0 -36px 90px -26px rgba(0,0,0,.95);
+  transition:transform .32s cubic-bezier(.22,.9,.3,1);
+  pointer-events:none;
+}
+.sheet.show{transform:translate(-50%,0);pointer-events:auto}
+.sheet.auto{height:auto;max-height:min(87dvh,760px)}
+.sheet.auto .set{overflow-y:auto}
+.head{display:flex;align-items:center;gap:10px;padding:17px 19px 13px;border-bottom:1px solid var(--line);flex:none;position:relative}
+.grab{position:absolute;top:7px;left:50%;transform:translateX(-50%);width:38px;height:4px;border-radius:2px;background:rgba(255,255,255,.16)}
+.head h2{margin:0;font-size:15.5px;font-weight:630;letter-spacing:-.015em}
+.head .cnt{font-family:var(--mono);font-size:11px;color:var(--txt3)}
+.head .sp{flex:1}
+
+/* list */
+.tools{padding:12px 18px 10px;display:flex;gap:9px;align-items:center;flex:none}
+.search{flex:1;min-width:0;display:flex;align-items:center;gap:8px;height:38px;padding:0 12px;border-radius:11px;
+  border:1px solid var(--line);background:rgba(255,255,255,.035);color:var(--txt3)}
+.search input{flex:1;min-width:0;border:0;background:none;outline:none;color:var(--txt);font-size:12.5px}
+.search input::placeholder{color:var(--txt3)}
+.seg{display:flex;padding:2px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid var(--line);flex:none}
+.seg button{height:29px;padding:0 10px;border-radius:8px;font-size:11px;color:var(--txt3)}
+.seg button.on{background:rgba(255,255,255,.12);color:var(--txt)}
+.list{flex:1;overflow-y:auto;overscroll-behavior:contain;padding-bottom:10px}
+.grp{
+  position:sticky;top:0;z-index:2;padding:10px 19px 6px;display:flex;align-items:center;gap:9px;
+  font-family:var(--mono);font-size:10px;letter-spacing:.12em;color:var(--txt3);text-transform:uppercase;
+  background:linear-gradient(#101420 64%,rgba(16,20,32,0));
+}
+.grp::after{content:"";flex:1;height:1px;background:var(--line)}
+.row{width:100%;display:flex;align-items:center;gap:12px;padding:12px 19px;text-align:left;
+  border-bottom:1px solid rgba(255,255,255,.035);transition:background .14s}
+.row:hover{background:rgba(255,255,255,.03)}
+.row.sel{background:linear-gradient(90deg,rgba(124,92,255,.16),rgba(124,92,255,.02))}
+.row .nm{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.row .nm b{font-size:13.5px;font-weight:560;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .nm span{font-size:10.5px;color:var(--txt3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .pick{width:18px;height:18px;border-radius:50%;border:1.5px solid rgba(255,255,255,.2);flex:none;display:grid;place-items:center;transition:.16s}
+.row.sel .pick{border-color:var(--brand);background:var(--brand);box-shadow:0 0 0 3px rgba(124,92,255,.16)}
+.row.sel .pick::after{content:"";width:4.5px;height:7.5px;border:solid #0B0716;border-width:0 1.8px 1.8px 0;transform:rotate(42deg) translate(-.5px,-1px)}
+.row .lr{display:flex;align-items:center;gap:8px;flex:none}
+
+.footbar{flex:none;display:flex;align-items:center;gap:10px;padding:11px 18px calc(13px + env(safe-area-inset-bottom));
+  border-top:1px solid var(--line);background:rgba(8,11,18,.92)}
+.foot-note{flex:1;min-width:0;font-size:10.5px;color:var(--txt3);line-height:1.5}
+.foot-note.testing{font-size:15px;font-weight:600;color:var(--txt);font-variant-numeric:tabular-nums}
+.btn{height:40px;padding:0 17px;border-radius:12px;font-size:12.5px;font-weight:550;
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;transition:.16s;flex:none}
+.btn.ghost{background:rgba(255,255,255,.04);border:1px solid var(--line2);color:var(--txt2)}
+.btn.ghost:hover{color:var(--txt);background:rgba(255,255,255,.08)}
+.btn.primary{background:linear-gradient(180deg,#8E74FF,#6B4BF0);color:#fff;box-shadow:0 14px 30px -16px rgba(124,92,255,.95)}
+.btn.primary:hover{filter:brightness(1.07)}
+.btn:active{transform:translateY(1px)}
+.btn:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.btn svg{width:14px;height:14px}
+
+/* settings */
+.set{flex:1;overflow-y:auto;padding:16px 19px 6px;display:flex;flex-direction:column;gap:18px}
+.sec{display:flex;flex-direction:column;gap:12px}
+.sec-t{font-size:11px;font-weight:600;letter-spacing:.02em;color:var(--txt3)}
+.field{display:flex;flex-direction:column;gap:7px}
+.field label{font-size:11.5px;color:var(--txt2);display:flex;align-items:center;gap:6px}
+.inp{display:flex;align-items:center;gap:9px;height:44px;padding:0 13px;border-radius:12px;
+  border:1px solid var(--line2);background:rgba(255,255,255,.035);transition:.16s}
+.inp:focus-within{border-color:rgba(124,92,255,.6);box-shadow:0 0 0 3px rgba(124,92,255,.14)}
+.inp.bad{border-color:rgba(255,93,93,.6);box-shadow:0 0 0 3px rgba(255,93,93,.1)}
+.inp > svg{color:var(--txt3)}
+.inp input{flex:1;min-width:0;border:0;background:none;outline:none;color:var(--txt);font-size:12.5px;font-family:var(--mono)}
+.inp input::placeholder{color:#566078;font-family:var(--sans)}
+.eye{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;color:var(--txt3);flex:none}
+.eye:hover{color:var(--txt);background:rgba(255,255,255,.07)}
+.hint{font-size:10.5px;color:var(--txt3);line-height:1.65}
+.act{display:flex;align-items:center;gap:10px}
+.chip{display:inline-flex;align-items:center;gap:6px;height:27px;padding:0 10px;border-radius:9px;
+  font-size:11px;color:var(--txt3);background:rgba(255,255,255,.04);border:1px solid var(--line)}
+.chip.ok{color:var(--ok);background:rgba(59,227,166,.09);border-color:rgba(59,227,166,.22)}
+.chip.err{color:var(--err);background:rgba(255,93,93,.09);border-color:rgba(255,93,93,.22)}
+.chip .dot{background:currentColor}
+.sync{display:flex;align-items:center;gap:11px;padding:13px;border-radius:14px;
+  border:1px solid var(--line);background:rgba(255,255,255,.02)}
+.sync .info{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.sync .info b{font-size:12.5px;font-weight:560}
+.sync .info span{font-size:10.5px;color:var(--txt3)}
+.about{text-align:center;font-size:10.5px;color:var(--txt3);line-height:1.8;padding:8px 0 4px;margin-top:auto}
+
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,14px);z-index:70;
+  padding:10px 16px;border-radius:11px;font-size:12px;color:var(--txt);
+  background:rgba(20,25,38,.97);border:1px solid var(--line2);box-shadow:0 20px 44px -22px rgba(0,0,0,.9);
+  opacity:0;pointer-events:none;transition:.22s;white-space:nowrap}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast.above{bottom:calc(86px + env(safe-area-inset-bottom))}
+
+@media (min-width:1100px){
+  .top,.shell{max-width:780px}
+  .dial{width:300px;height:300px}
+  .power{width:196px;height:196px}
+  .power .core svg{width:42px;height:42px}
+  .power .core em{font-size:11px}
+  .state b{font-size:23px}
+  .stats{width:390px}
+  .stats b{font-size:13.5px}
+  .card{border-radius:22px}
+  .node-btn{padding:17px 19px}
+  .code{width:46px;height:46px;border-radius:15px;font-size:11px}
+  .n-main b{font-size:15px}
+  .n-main span{font-size:11.5px}
+  .lat{font-size:12.5px}
+  .ip-card{padding:19px}
+  .ip-main b{font-size:32px}
+  .test-btn{height:31px;font-size:12px}
+  .result b{font-size:13px}
+  .top{padding-top:30px}
+}
+@media (min-width:900px){
+  .sheet{
+    top:50%;bottom:auto;width:min(580px,calc(100vw - 56px));
+    height:min(760px,86dvh);max-height:86dvh;
+    border-radius:22px;border-bottom:1px solid var(--line2);
+    transform:translate(-50%,calc(-50% + 14px));opacity:0;overflow:hidden;
+    box-shadow:0 40px 100px -30px rgba(0,0,0,.95);
+    transition:transform .28s cubic-bezier(.22,.9,.3,1), opacity .2s;
+  }
+  .sheet.show{transform:translate(-50%,-50%);opacity:1}
+  .sheet.auto{height:auto}
+  .sheet .grab{display:none}
+  .sheet .head{padding-top:18px}
+}
+@media (max-width:420px){
+  .top{padding:16px 16px 6px}
+  .shell{padding:0 16px 20px;gap:12px}
+  .dial{width:212px;height:212px}
+  .power{width:140px;height:140px}
+  .power .core svg{width:31px;height:31px}
+  .ip-main b{font-size:22px}
+  .sheet{height:90dvh}
+  .hero{min-height:300px}
+}
+.test-node{grid-column:1 / -1;margin:0;color:var(--txt3);font-size:11px;overflow-wrap:anywhere}
+.btn.node-action{height:35px;padding:0 9px;gap:4px;border-radius:10px;font-size:11px;white-space:nowrap}
+.btn.node-action .i{width:13px;height:13px}
+@media (max-width:420px){
+  .tools{flex-wrap:wrap}
+  .tools .search{flex:1 0 100%;box-sizing:border-box}
+}
+.proxy-modes button{flex:1}
+.btn.about-version{justify-content:space-between}
+.tun-option{display:flex;align-items:center;gap:8px;color:var(--txt);font-size:13px}
+.tun-option input{accent-color:var(--brand)}
+</style>
+</head>
+<body>
+
+<header id="appHeader" class="top">
+  <div class="brand">
+    <div class="logo">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3.5 8.5c3.2-3.4 5.4 2.6 8.5 0s5.3 3.2 8.5-.4"/><path d="M3.5 15.5c3.2-3.4 5.4 2.6 8.5 0s5.3 3.2 8.5-.4"/>
+      </svg>
+    </div>
+    <div class="wm"><b>Next Pro</b><span>PROXY CLIENT</span></div>
+  </div>
+  <div class="sp"></div>
+  <button class="icon-btn" id="btnSettings" aria-label="设置">
+    <svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.1"/><path d="M19.4 15a1.6 1.6 0 0 0 .32 1.77l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.6 1.6 0 0 0-1.77-.32 1.6 1.6 0 0 0-.97 1.47V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1.05-1.47 1.6 1.6 0 0 0-1.77.32l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.6 1.6 0 0 0 .32-1.77 1.6 1.6 0 0 0-1.47-.97H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.47-1.05 1.6 1.6 0 0 0-.32-1.77l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.6 1.6 0 0 0 1.77.32H9a1.6 1.6 0 0 0 .97-1.47V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 .97 1.47 1.6 1.6 0 0 0 1.77-.32l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.6 1.6 0 0 0-.32 1.77V9c.12.6.55 1.06 1.47.97H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1.03z"/></svg>
+  </button>
+</header>
+
+<main id="appMain" class="shell">
+  <section class="hero">
+    <div class="dial" id="dial" data-state="off">
+      <svg class="orbit" viewBox="0 0 200 200" aria-hidden="true">
+        <circle cx="100" cy="100" r="97"/>
+      </svg>
+      <svg class="spark" viewBox="0 0 200 200" aria-hidden="true">
+        <defs>
+          <linearGradient id="gradArc" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#35D6FF"/><stop offset="1" stop-color="#7C5CFF"/>
+          </linearGradient>
+        </defs>
+        <circle class="base" cx="100" cy="100" r="90"/>
+        <circle class="icon" cx="100" cy="100" r="90" stroke-dasharray="118 448"/>
+      </svg>
+      <button class="power" id="btnPower" aria-label="连接">
+        <span class="core">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3.2v8.6"/><path d="M6.3 6.5a8.2 8.2 0 1 0 11.4 0"/>
+          </svg>
+          <em id="btnLabel">CONNECT</em>
+        </span>
+      </button>
+    </div>
+
+    <div class="state">
+      <b id="stateText">未连接</b>
+      <span id="stateSub">本地代理未启动</span>
+    </div>
+
+    <div class="stats" id="stats">
+      <div><b id="statUp">0 B/s</b><span>上行</span></div>
+      <div><b id="statDown">0 B/s</b><span>下行</span></div>
+      <div><b id="statTime">00:00:00</b><span>时长</span></div>
+    </div>
+  </section>
+
+  <section class="card node-card">
+    <button class="node-btn" id="btnNodes" aria-haspopup="dialog">
+      <div class="code" id="nodeCode">AUTO</div>
+      <div class="n-main">
+        <b id="nodeName">自动选择</b>
+        <span id="nodeSub">最低延迟 · 智能分流</span>
+      </div>
+      <div class="n-right">
+        <div class="meter ok" id="nodeMeter"><i></i><i></i><i></i></div>
+        <span class="lat ok" id="nodeLat">—</span>
+        <svg class="i chev" viewBox="0 0 24 24" style="width:14px;height:14px"><path d="m9 6 6 6-6 6"/></svg>
+      </div>
+    </button>
+  </section>
+
+  <div class="seg proxy-modes" id="proxyModes" role="group" aria-label="代理模式">
+    <button type="button" class="on" data-mode="rule" aria-pressed="true">规则</button>
+    <button type="button" data-mode="global" aria-pressed="false">全局</button>
+    <button type="button" data-mode="direct" aria-pressed="false">直连</button>
+  </div>
+
+  <section class="card ip-card">
+    <div class="ip-head">
+      <span class="kicker">当前 IP</span>
+      <span class="dot ok" id="ipDot"></span>
+      <div class="sp"></div>
+      <button class="test-btn" id="btnTest">
+        <svg class="i" viewBox="0 0 24 24"><path d="M20.5 12a8.5 8.5 0 1 1-2.5-6"/><path d="M20.5 4v5h-5"/></svg>
+        <span>连通性测试</span>
+      </button>
+    </div>
+    <div class="ip-main">
+      <b id="ipAddr">—</b>
+      <span id="ipRegion">连接后查询出口 IP</span>
+    </div>
+    <div class="ip-meta">
+      <span id="ipIsp">出口信息待查询</span>
+    </div>
+    <div class="result" id="result" aria-live="polite">
+      <p id="testedNode" class="test-node"></p>
+      <div><span>Google</span><b id="siteGoogle">—</b></div>
+      <div><span>GitHub</span><b id="siteGitHub">—</b></div>
+      <div><span>Netflix</span><b id="siteNetflix">—</b></div>
+    </div>
+  </section>
+
+  <div class="foot">
+    <span id="footSync">尚未同步节点</span>
+  </div>
+</main>
+
+<div class="scrim" id="scrim"></div>
+
+<section class="sheet" id="sheetNodes" role="dialog" aria-modal="true" aria-labelledby="nodesTitle">
+  <div class="head">
+    <div class="grab"></div>
+    <h2 id="nodesTitle">节点</h2>
+    <span class="cnt" id="nodesCnt">0</span>
+    <div class="sp"></div>
+    <button class="icon-btn" id="closeNodes" aria-label="关闭" style="width:30px;height:30px;border-radius:9px">
+      <svg class="i" viewBox="0 0 24 24" style="width:14px;height:14px"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+  </div>
+  <div class="tools">
+    <div class="search">
+      <svg class="i" viewBox="0 0 24 24" style="width:14px;height:14px"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg>
+      <input id="nodeSearch" placeholder="搜索节点或地区" autocomplete="off">
+    </div>
+    <div class="seg" id="sortSeg">
+      <button class="on" data-sort="lat">延迟</button>
+      <button data-sort="name">名称</button>
+    </div>
+    <button class="btn ghost node-action" id="btnSyncNodes">
+      <svg class="i" viewBox="0 0 24 24"><path d="M20.5 12a8.5 8.5 0 1 1-2.5-6"/><path d="M20.5 4v5h-5"/></svg>
+      <span id="nodeSyncLabel">同步</span>
+    </button>
+    <button class="btn ghost node-action" id="btnSpeed">
+      <svg class="i" viewBox="0 0 24 24"><path d="M20.5 12a8.5 8.5 0 1 1-2.5-6"/><path d="M20.5 4v5h-5"/></svg>
+      <span id="speedLabel">延时测试</span>
+    </button>
+  </div>
+  <div class="list" id="nodeList"></div>
+  <div class="footbar">
+    <div class="foot-note" id="listNote" role="status">延迟为最近一次测速结果</div>
+  </div>
+</section>
+
+<section class="sheet auto" id="sheetPublicSettings" role="dialog" aria-modal="true" aria-labelledby="publicSettingsTitle">
+  <div class="head">
+    <div class="grab"></div>
+    <h2 id="publicSettingsTitle">设置</h2>
+  </div>
+  <div class="set">
+    <label class="tun-option"><input type="checkbox" id="tunMode"> 虚拟网卡模式</label>
+    <div class="hint" id="tunFeedback" role="status"></div>
+    <div class="sec">
+      <div class="sec-t">备份与恢复</div>
+      <div class="field">
+        <label for="backupPassword">备份密码</label>
+        <div class="inp"><input id="backupPassword" type="text" spellcheck="false" autocapitalize="off" maxlength="128" autocomplete="off"></div>
+        <div class="hint">备份包含已保存的设置密码和面板凭据。导入时输入同一备份密码。</div>
+      </div>
+      <div class="act">
+        <button class="btn ghost" id="btnExport">导出备份</button>
+        <button class="btn ghost" id="btnImport">恢复备份</button>
+      </div>
+    </div>
+  </div>
+  <div class="footbar">
+    <button class="btn ghost" id="closePublicSettings">关闭</button>
+    <div class="sp" style="flex:1"></div>
+    <button class="btn ghost" id="btnAbout">关于</button>
+  </div>
+</section>
+
+<section class="sheet auto" id="sheetAbout" role="dialog" aria-modal="true" aria-labelledby="aboutTitle">
+  <div class="head">
+    <div class="grab"></div>
+    <h2 id="aboutTitle">关于 Next Pro</h2>
+  </div>
+  <div class="set">
+    <button class="btn ghost about-version" id="btnVersion"><span>版本号</span><b id="appVersion">—</b></button>
+  </div>
+  <div class="footbar">
+    <button class="btn ghost" id="btnAboutBack">返回</button>
+  </div>
+</section>
+
+<section class="sheet auto" id="sheetUnlock" role="dialog" aria-modal="true" aria-labelledby="unlockTitle">
+  <div class="head">
+    <div class="grab"></div>
+    <h2 id="unlockTitle">解锁设置</h2>
+  </div>
+  <form id="unlockForm">
+    <div class="set">
+      <div class="field">
+        <label for="settingsPassword">设置密码</label>
+        <div class="inp" id="unlockWrap">
+          <input id="settingsPassword" type="password" autocomplete="off" required>
+        </div>
+        <div class="hint" id="unlockError" role="status"></div>
+      </div>
+    </div>
+    <div class="footbar">
+      <button class="btn ghost" id="btnUnlockCancel" type="button">取消</button>
+      <div class="sp" style="flex:1"></div>
+      <button class="btn primary" id="btnUnlock" type="submit">解锁</button>
+    </div>
+  </form>
+</section>
+
+<section class="sheet auto" id="sheetSettings" role="dialog" aria-modal="true" aria-labelledby="setTitle">
+  <div class="head">
+    <div class="grab"></div>
+    <h2 id="setTitle">设置</h2>
+    <div class="sp"></div>
+    <button class="icon-btn" id="closeSettings" aria-label="关闭" style="width:30px;height:30px;border-radius:9px">
+      <svg class="i" viewBox="0 0 24 24" style="width:14px;height:14px"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+  </div>
+  <div class="set">
+    <div class="sec">
+      <div class="sec-t">CFNext 面板</div>
+      <div class="field">
+        <label for="panelUrl">常用面板地址</label>
+        <div class="inp" id="urlWrap">
+          <svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"/><path d="M3.6 9.2h16.8M3.6 14.8h16.8"/><path d="M12 3.4c2.6 2.4 2.6 14.8 0 17.2-2.6-2.4-2.6-14.8 0-17.2z"/></svg>
+          <input id="panelUrl" placeholder="https://panel.example.workers.dev" spellcheck="false" autocomplete="off">
+        </div>
+        <div class="hint">填完整地址，含自定义路径（如 /123）。绑定自定义域名时以域名为准。</div>
+      </div>
+      <div class="field">
+        <label for="panelPwd">常用面板管理密码</label>
+        <div class="inp" id="pwdWrap">
+          <svg class="i" viewBox="0 0 24 24"><rect x="4.5" y="10.6" width="15" height="9.4" rx="2.4"/><path d="M8 10.6V8a4 4 0 0 1 8 0v2.6"/><path d="M12 14.6v2"/></svg>
+          <input id="panelPwd" type="text" spellcheck="false" autocapitalize="off" placeholder="面板管理密码" autocomplete="off">
+        </div>
+      </div>
+      <div class="field">
+        <label for="fallbackUrl1">兜底面板 1（可选）</label>
+        <div class="inp"><input id="fallbackUrl1" placeholder="https://backup1.example.com/123" spellcheck="false" autocomplete="off"></div>
+      </div>
+      <div class="field">
+        <label for="fallbackPwd1">兜底面板 1 管理密码</label>
+        <div class="inp">
+          <input id="fallbackPwd1" type="text" spellcheck="false" autocapitalize="off" placeholder="面板管理密码" autocomplete="off">
+        </div>
+      </div>
+      <div class="field">
+        <label for="fallbackUrl2">兜底面板 2（可选）</label>
+        <div class="inp"><input id="fallbackUrl2" placeholder="https://backup2.example.com/123" spellcheck="false" autocomplete="off"></div>
+      </div>
+      <div class="field">
+        <label for="fallbackPwd2">兜底面板 2 管理密码</label>
+        <div class="inp">
+          <input id="fallbackPwd2" type="text" spellcheck="false" autocapitalize="off" placeholder="面板管理密码" autocomplete="off">
+        </div>
+      </div>
+      <div class="hint">按常用、兜底 1、兜底 2 的顺序尝试，每个面板使用对应的密码。</div>
+      <div class="act">
+        <button class="btn ghost" id="btnCheck">
+          <svg class="i" viewBox="0 0 24 24"><path d="M20.5 12a8.5 8.5 0 1 1-2.5-6"/><path d="M20.5 4v5h-5"/></svg>
+          测试连接
+        </button>
+        <span class="chip" id="connChip"><span class="dot"></span>未检测</span>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-t">节点同步</div>
+      <div class="sync">
+        <div class="info">
+          <b id="syncTitle">尚未同步</b>
+          <span>从面板读取节点列表与分流规则</span>
+        </div>
+        <button class="btn ghost" id="btnSync" style="height:32px;font-size:11.5px;padding:0 12px">同步</button>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-t">设置密码</div>
+      <div class="field">
+        <label for="newPassword">新设置密码</label>
+        <div class="inp"><input id="newPassword" type="text" spellcheck="false" autocapitalize="off" autocomplete="off" maxlength="128"></div>
+      </div>
+      <div class="field">
+        <label for="confirmPassword">确认新设置密码</label>
+        <div class="inp"><input id="confirmPassword" type="text" spellcheck="false" autocapitalize="off" autocomplete="off" maxlength="128"></div>
+      </div>
+      <div class="act"><button class="btn ghost" id="btnChangePassword">更新密码</button></div>
+    </div>
+
+
+    <div class="about">Next Pro · mihomo<br>配置仅存本机</div>
+  </div>
+  <p class="hint" id="syncFeedback" role="status" style="margin:0; padding:6px 19px; overflow-wrap:anywhere" hidden></p>
+  <div class="footbar">
+    <button class="btn ghost" id="btnCancel">取消</button>
+    <div class="sp" style="flex:1"></div>
+    <button class="btn primary" id="btnSave">保存并同步</button>
+  </div>
+</section>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script src="renderer.js"></script>
+</body>
+</html>

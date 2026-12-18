@@ -1,0 +1,17 @@
+--- a/listener/sing_tun/server_android.go
++++ b/listener/sing_tun/server_android.go
+@@ -47,6 +47,14 @@
+ }
+ 
+ func (l *Listener) buildAndroidRules(tunOptions *tun.Options) error {
++	// An external Android VpnService already owns routing and package selection.
++	// App-sandboxed processes cannot open the system package database.
++	if tunOptions.FileDescriptor > 0 && !tunOptions.AutoRoute &&
++		len(tunOptions.IncludePackage) == 0 && len(tunOptions.ExcludePackage) == 0 &&
++		len(tunOptions.IncludeAndroidUser) == 0 {
++		return nil
++	}
++
+ 	packageManager, err := getPackageManager()
+ 	if err != nil {
+ 		return err

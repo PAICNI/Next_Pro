@@ -1,0 +1,19 @@
+Next Pro distributes MetaCubeX mihomo v1.19.35 as a separate executable under GPL-3.0.
+License: MIHOMO-LICENSE.txt
+Corresponding source: https://github.com/MetaCubeX/mihomo/tree/v1.19.35
+Source archive: https://github.com/MetaCubeX/mihomo/archive/refs/tags/v1.19.35.tar.gz
+Origin of native binaries: https://github.com/MetaCubeX/mihomo/releases/tag/v1.19.35
+
+Desktop packages use Electron. See the Electron license files alongside its runtime.
+JavaScript dependencies include their license files in the packaged application.
+
+Windows builds include the signed Wintun 0.14.1 DLL from https://www.wintun.net/.
+Its redistribution license is included as WINTUN-LICENSE.txt.
+
+Android builds use the Node.js Mobile runtime from
+https://github.com/fogtape/nodejs-mobile/releases/tag/v24.22.1-0.
+
+Bundled GeoSite and GeoIP assets: https://github.com/MetaCubeX/meta-rules-dat/releases/tag/latest
+
+Android uses the same Mihomo release with the Next Pro VpnService integration patch.
+The corresponding modified source is provided in the android-mihomo-source archive.

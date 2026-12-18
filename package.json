@@ -1,0 +1,23 @@
+{
+  "name": "next-pro",
+  "version": "0.1.7",
+  "license": "Apache-2.0",
+  "private": true,
+  "main": "main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "core:install": "node install-core.mjs",
+    "check": "node --check main.cjs && node --check engine.cjs && node --check panel.cjs && node --check system-proxy.cjs && node --check credentials.cjs && node --check preload.cjs && node --check http-probe.cjs && node --check ui/renderer.js && node --check android/bootstrap.cjs && node --check android/client.js && node --check packaging/desktop.mjs && node --check packaging/android.mjs && node --check packaging/mihomo.mjs && node --check system-proxy-desktop.cjs && node --check packaging/android-core.mjs",
+    "package:desktop": "node packaging/desktop.mjs",
+    "package:android": "node packaging/android.mjs"
+  },
+  "dependencies": {
+    "tough-cookie": "^6.0.0",
+    "yaml": "^2.8.2"
+  },
+  "devDependencies": {
+    "@electron/packager": "20.3.1",
+    "electron": "45.7.0"
+  },
+  "productName": "Next Pro"
+}
