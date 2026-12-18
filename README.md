@@ -12,7 +12,7 @@
 
 </div>
 
-![Next Pro 桌面端主页、节点列表与 Android 连接界面]([assets/next-pro-preview.png](https://github.com/PAICNI/Next_Pro/blob/main/UI/next-pro-preview.png))
+![Next Pro 桌面端主页、节点列表与 Android 连接界面](assets/https://github.com/PAICNI/Next_Pro/blob/main/UI/next-pro-preview.png)
 
 > 图中并排展示了桌面端的两个操作界面。节点、IP、速率和延时均为演示数据。
 
