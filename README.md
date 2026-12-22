@@ -15,7 +15,7 @@
 | 项目 | 说明 |
 | --- | --- |
 | 当前版本 | Next Pro v0.1.7 |
-| 代理内核 | 已内置 Mihomo，无需单独安装 |
+| 代理内核 | 已内置 Mihomo |
 | 桌面端 | Windows x64 / ARM64、macOS Apple 芯片、Linux x64 |
 | 移动端 | Android ARM64 / ARMv7 |
 | 面板接入 | CFNext Workers、Pages 及前后端分离部署 |
@@ -32,18 +32,8 @@
 | 5 | 连接监测 | 查看上行、下行、连接时长和出口 IP，测试 Google、GitHub 和 Netflix 的连通性。 |
 | 6 | 配置迁移 | 导出加密备份，在另一台设备恢复面板配置和设置密码。 |
 
-## 三、下载安装
 
-按设备的处理器架构选择 v0.1.7 安装包。安装包位于项目的 `dist` 目录。
-
-| 平台 | 安装包 | 安装方法 |
-| --- | --- | --- |
-| Windows | [x64](dist/Next-Pro-0.1.7-windows-x64.zip) · [ARM64](dist/Next-Pro-0.1.7-windows-arm64.zip) | 完整解压后启动 Next Pro。 |
-| macOS | [Apple 芯片](dist/Next-Pro-0.1.7-macos-arm64.dmg) | 打开 DMG，将 Next Pro 拖入「应用程序」。 |
-| Linux | [x64](dist/Next-Pro-0.1.7-linux-x64.tar.gz) | 解压后运行目录中的启动程序。 |
-| Android | [ARM64](dist/Next-Pro-0.1.7-android-arm64-v8a.apk) · [ARMv7](dist/Next-Pro-0.1.7-android-armeabi-v7a.apk) | 在手机上打开 APK 安装。多数新设备选择 ARM64。 |
-
-## 四、首次使用
+## 三、首次使用
 
 1. **解锁设置**　点击右上角「设置」→「关于」，连续点击版本号 **5 次**，输入初始设置密码 `147`，点击「解锁」。建议首次使用时修改设置密码。
 2. **填写面板**　输入完整登录地址，例如 `https://example.pages.dev/123`。前后端分离部署请填写 Pages 前端地址，保留入口路径，并输入前端管理密码。两个兜底面板可选填，每个地址都有独立的管理密码。
@@ -53,7 +43,7 @@
 
 Windows、macOS 和 GNOME 桌面会在连接时启用系统代理，断开时恢复。其他 Linux 桌面可在需要代理的应用中填写主页显示的本地代理地址和端口。
 
-## 五、代理模式与测试
+## 四、代理模式与测试
 
 | 功能 | 使用方法 |
 | --- | --- |
@@ -64,7 +54,7 @@ Windows、macOS 和 GNOME 桌面会在连接时启用系统代理，断开时恢
 | 延时测试 | 在节点列表点击「延时测试」，测试全部节点。每个节点发起两次请求，取较快的一次。本轮测速结束后，「自动选择」会使用延时最低的可用节点。5 分钟后，Mihomo 恢复定期比较节点延时。 |
 | 连通性测试 | 在主页点击「连通性测试」，通过当前选中的节点分别访问 Google、GitHub 和 Netflix。 |
 
-## 六、备份与恢复
+## 五、备份与恢复
 
 「备份与恢复」位于设置首页的「虚拟网卡模式」下方。
 
@@ -75,7 +65,7 @@ Windows、macOS 和 GNOME 桌面会在连接时启用系统代理，断开时恢
 
 备份包含面板地址和管理密码。请只与信任的人分享，并将备份密码与文件分开发送。
 
-## 七、覆盖升级
+## 六、覆盖升级
 
 - Android 直接打开新版 APK 并选择更新。连续版本使用相同的应用 ID 和签名。
 - macOS 先退出旧版，再将 DMG 中的新版拖到「应用程序」并选择替换。
@@ -106,6 +96,6 @@ Windows、macOS 和 GNOME 桌面会在连接时启用系统代理，断开时恢
 - [mihomo 控制器 API](https://wiki.metacubex.one/en/api/)
 - [mihomo 配置](https://wiki.metacubex.one/en/config/general/)
 
-## 十、开源许可
+## 七、开源许可
 
 Next Pro 自有代码采用 [Apache License 2.0](LICENSE)。Mihomo 及其 Android 适配版本保留 [GPL-3.0](packaging/MIHOMO-LICENSE.txt) 许可。其他第三方组件沿用各自的许可证，详见[第三方说明](packaging/THIRD-PARTY.txt)。
