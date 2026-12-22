@@ -94,6 +94,6 @@ Windows、macOS 和 GNOME 桌面会在连接时启用系统代理，断开时恢
 - [mihomo 控制器 API](https://wiki.metacubex.one/en/api/)
 - [mihomo 配置](https://wiki.metacubex.one/en/config/general/)
 
-## 八、开源许可
+## 开源许可
 
 Next Pro 自有代码采用 [Apache License 2.0](LICENSE)。Mihomo 及其 Android 适配版本保留 [GPL-3.0](packaging/MIHOMO-LICENSE.txt) 许可。其他第三方组件沿用各自的许可证，详见[第三方说明](packaging/THIRD-PARTY.txt)。
