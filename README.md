@@ -3,6 +3,7 @@
 > Next Pro 内置 Mihomo 内核，支持 Windows、macOS、Linux 和 Android。填入 CFNext 面板地址和管理密码后，即可同步节点、测试延时并连接。使用「自动选择」时，客户端会选用延时最低的可用节点。
 >
 > **配套项目**　[CFNext 订阅管理器](https://github.com/PAICNI/CFNext)　·　[Next Kit 优选管理工具](https://github.com/PAICNI/Next_Kit)
+> ### [✈️ 星驰VPN 稳定可靠的VPN](https://invite.xingch.live?code=5886299) [✈️ 四年超稳定老牌机场](https://www.beupisp.com/register?code=5vnEa9vV) [✈️ 超高性价比机场](https://scgdzyy.scl168.club/#/quick?code=yF3gCERW)
 
 **首次配置请注意**　进入「设置 → 关于」，连续点击版本号 **5 次**，输入初始设置密码 `147` 即可解锁。面板管理密码请填写你登录 CFNext 时使用的密码。
 
